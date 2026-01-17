@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Przekrój 3D - Nawierzchnia Drogowa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f8f9fa;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: #1a202c;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            color: #718096;
+            font-weight: 400;
+        }
+        
+        .canvas-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+            margin-bottom: 30px;
+        }
+        
+        #canvas3d {
+            width: 100%;
+            height: 600px;
+            border-radius: 12px;
+            background: linear-gradient(to bottom, #e6f2ff 0%, #ffffff 100%);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .control-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .control-card h3 {
+            color: #2d3748;
+            margin-bottom: 18px;
+            font-size: 1.15em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .control-btn {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-reset {
+            background: #3182ce;
+            color: white;
+        }
+        
+        .btn-reset:hover {
+            background: #2c5aa0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(49, 130, 206, 0.3);
+        }
+        
+        .btn-compare {
+            background: #e53e3e;
+            color: white;
+        }
+        
+        .btn-compare:hover {
+            background: #c53030;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(229, 62, 62, 0.3);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .checkbox-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .checkbox-item label {
+            cursor: pointer;
+            font-weight: 500;
+            user-select: none;
+        }
+        
+        .info-panel {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .info-panel h2 {
+            color: #2d3748;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            font-weight: 700;
+            border-bottom: 3px solid #3182ce;
+            padding-bottom: 12px;
+        }
+        
+        .layer-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .layer-card {
+            background: #f7fafc;
+            padding: 22px;
+            border-radius: 12px;
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .layer-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+        }
+        
+        .layer-card h3 {
+            font-size: 1.2em;
+            margin-bottom: 12px;
+            color: #2d3748;
+            font-weight: 600;
+        }
+        
+        .layer-card p {
+            line-height: 1.7;
+            color: #4a5568;
+            font-size: 0.95em;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #3182ce 0%, #2c5aa0 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(49, 130, 206, 0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(49, 130, 206, 0.3);
+        }
+        
+        .stat-box .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .stat-box .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            #canvas3d {
+                height: 400px;
+            }
+            
+            .controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>PRZEKRÓJ 3D NAWIERZCHNI DROGOWEJ - Mateusz Połacik</h1>
+            <p>Technologia Asfaltu Modyfikowanego Gumą (AMG) - Częstochowa 2026</p>
+        </div>
+        
+        <div class="canvas-container">
+            <canvas id="canvas3d"></canvas>
+        </div>
+        
+        <div class="controls">
+            <div class="control-card">
+                <h3>🎮 Kontrola Widoku</h3>
+                <button class="control-btn btn-reset" onclick="resetView()">🔄 Reset Kamery</button>
+                <button class="control-btn btn-compare" onclick="toggleComparisonMode()">⚖️ Porównaj z Tradycyjnym</button>
+            </div>
+            
+            <div class="control-card">
+                <h3>👁️ Widoczność Warstw</h3>
+                <div class="checkbox-group" id="layerToggles"></div>
+            </div>
+                            <div class="control-card">
+                <h3>📊 Dodatkowe Elementy</h3>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="showLabels" checked onchange="toggleLabels()">
+                        <label for="showLabels">Pokaż etykiety</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="showDimensions" checked onchange="toggleDimensions()">
+                        <label for="showDimensions">Pokaż wymiary</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <h2>📐 Struktura Nawierzchni z Asfaltem Gumowym</h2>
+            <div class="layer-info">
+                <div class="layer-card" style="border-left-color: #2c3e50;">
+                    <h3>🔝 Warstwa Ścieralna (5 cm)</h3>
+                    <p><strong>Materiał:</strong> SMA z asfaltem gumowym (MODBIT-CR)<br>
+                    <strong>Funkcja:</strong> Bezpośredni kontakt z ruchem, redukcja hałasu o 3-6 dB<br>
+                    <strong>Zalety:</strong> Lepsza przyczepność, krótsza droga hamowania</p>
+                </div>
+                
+                <div class="layer-card" style="border-left-color: #34495e;">
+                    <h3>🔗 Warstwa Wiążąca (7 cm)</h3>
+                    <p><strong>Materiał:</strong> AC WMS z dodatkiem gumy<br>
+                    <strong>Funkcja:</strong> Transfer obciążeń, amortyzacja<br>
+                    <strong>Zalety:</strong> Odporność na koleinowanie pod ciężkimi pojazdami</p>
+                </div>
+                
+                <div class="layer-card" style="border-left-color: #7f8c8d;">
+                    <h3>🏗️ Podbudowa Zasadnicza (20 cm)</h3>
+                    <p><strong>Materiał:</strong> Kruszywo łamane stabilizowane cementem<br>
+                    <strong>Funkcja:</strong> Nośność konstrukcji<br>
+                    <strong>Wytrzymałość:</strong> Minimalizacja odkształceń trwałych</p>
+                </div>
+                
+                <div class="layer-card" style="border-left-color: #95a5a6;">
+                    <h3>🌍 Podbudowa Pomocnicza (25 cm)</h3>
+                    <p><strong>Materiał:</strong> Kruszywo naturalne / recyklingowe<br>
+                    <strong>Funkcja:</strong> Wyrównanie, odwodnienie<br>
+                    <strong>Ekologia:</strong> Możliwość użycia materiałów z recyklingu</p>
+                </div>
+                
+                <div class="layer-card" style="border-left-color: #d35400;">
+                    <h3>🌱 Podłoże Naturalne (grunt rodzimy)</h3>
+                    <p><strong>Typ:</strong> Grunt stabilny / ulepszone podłoże<br>
+                    <strong>Funkcja:</strong> Fundament konstrukcji drogowej<br>
+                    <strong>Przygotowanie:</strong> Zagęszczenie, ewentualne wzmocnienie</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <h2>📈 Kluczowe Parametry Techniczne</h2>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <span class="number">3-6</span>
+                    <span class="label">dB redukcji hałasu</span>
+                </div>
+                <div class="stat-box">
+                    <span class="number">3400</span>
+                    <span class="label">opon na 1 km</span>
+                </div>
+                <div class="stat-box">
+                    <span class="number">57</span>
+                    <span class="label">cm grubość całkowita</span>
+                </div>
+                <div class="stat-box">
+                    <span class="number">3x</span>
+                    <span class="label">niższe pękanie</span>
+                </div>
+                <div class="stat-box">
+                    <span class="number">34%</span>
+                    <span class="label">mniej CO₂</span>
+                </div>
+                <div class="stat-box">
+                    <span class="number">40%</span>
+                    <span class="label">oszczędności LCCA</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas3d');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let rotation = { x: -0.4, y: 0.3 };
+        let zoom = 1.2;
+        let showLabels = true;
+        let showDimensions = true;
+        let comparisonMode = false;
+        let animationTime = 0;
+        
+        const layers = [
+            { name: 'Warstwa Ścieralna (SMA)', thickness: 5, color: '#2c3e50', visible: true, symbol: '🔝' },
+            { name: 'Warstwa Wiążąca (AC)', thickness: 7, color: '#34495e', visible: true, symbol: '🔗' },
+            { name: 'Podbudowa Zasadnicza', thickness: 20, color: '#7f8c8d', visible: true, symbol: '🏗️' },
+            { name: 'Podbudowa Pomocnicza', thickness: 25, color: '#95a5a6', visible: true, symbol: '🌍' },
+            { name: 'Podłoże Naturalne', thickness: 15, color: '#d35400', visible: true, symbol: '🌱' }
+        ];
+        
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            width = container.clientWidth - 40;
+            height = 600;
+            canvas.width = width;
+            canvas.height = height;
+            draw();
+        }
+        
+        function project3D(x, y, z) {
+            const cosX = Math.cos(rotation.x);
+            const sinX = Math.sin(rotation.x);
+            const cosY = Math.cos(rotation.y);
+            const sinY = Math.sin(rotation.y);
+            
+            let y1 = y * cosX - z * sinX;
+            let z1 = y * sinX + z * cosX;
+            
+            let x2 = x * cosY + z1 * sinY;
+            let z2 = -x * sinY + z1 * cosY;
+            
+            const scale = zoom * (300 / (z2 + 400));
+            const x3 = x2 * scale + width / 2;
+            const y3 = y1 * scale + height / 2;
+            
+            return { x: x3, y: y3, z: z2 };
+        }
+        
+        function drawLayer(startY, thickness, color, index) {
+            const w = 400;
+            const d = 300;
+            
+            const vertices = [
+                { x: -w/2, y: startY, z: -d/2 },
+                { x: w/2, y: startY, z: -d/2 },
+                { x: w/2, y: startY, z: d/2 },
+                { x: -w/2, y: startY, z: d/2 },
+                { x: -w/2, y: startY + thickness, z: -d/2 },
+                { x: w/2, y: startY + thickness, z: -d/2 },
+                { x: w/2, y: startY + thickness, z: d/2 },
+                { x: -w/2, y: startY + thickness, z: d/2 }
+            ];
+            
+            const projected = vertices.map(v => project3D(v.x, v.y, v.z));
+            
+            // Górna powierzchnia
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(projected[0].x, projected[0].y);
+            ctx.lineTo(projected[1].x, projected[1].y);
+            ctx.lineTo(projected[2].x, projected[2].y);
+            ctx.lineTo(projected[3].x, projected[3].y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Przednia ściana
+            const darkerColor = shadeColor(color, -20);
+            ctx.fillStyle = darkerColor;
+            ctx.beginPath();
+            ctx.moveTo(projected[1].x, projected[1].y);
+            ctx.lineTo(projected[2].x, projected[2].y);
+            ctx.lineTo(projected[6].x, projected[6].y);
+            ctx.lineTo(projected[5].x, projected[5].y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            // Prawa ściana
+            const evenDarkerColor = shadeColor(color, -40);
+            ctx.fillStyle = evenDarkerColor;
+            ctx.beginPath();
+            ctx.moveTo(projected[2].x, projected[2].y);
+            ctx.lineTo(projected[3].x, projected[3].y);
+            ctx.lineTo(projected[7].x, projected[7].y);
+            ctx.lineTo(projected[6].x, projected[6].y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        }
+        
+        function shadeColor(color, percent) {
+            const num = parseInt(color.replace('#', ''), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) + amt;
+            const G = (num >> 8 & 0x00FF) + amt;
+            const B = (num & 0x0000FF) + amt;
+            return '#' + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+                (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
+                (B < 255 ? B < 1 ? 0 : B : 255))
+                .toString(16).slice(1);
+        }
+        
+        function drawLabels() {
+            if (!showLabels) return;
+            
+            let currentY = -60;
+            
+            layers.forEach((layer, index) => {
+                if (!layer.visible) {
+                    currentY += layer.thickness;
+                    return;
+                }
+                
+                const labelPos = project3D(250, currentY + layer.thickness / 2, 150);
+                
+                ctx.save();
+                ctx.fillStyle = layer.color;
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText(`${layer.symbol} ${layer.name}`, labelPos.x + 20, labelPos.y);
+                
+                if (showDimensions) {
+                    ctx.fillStyle = '#666';
+                    ctx.font = '12px Arial';
+                    ctx.fillText(`${layer.thickness} cm`, labelPos.x + 20, labelPos.y + 15);
+                }
+                
+                // Linia wskaźnika
+                const lineStart = project3D(200, currentY + layer.thickness / 2, 150);
+                ctx.strokeStyle = layer.color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(lineStart.x, lineStart.y);
+                ctx.lineTo(labelPos.x + 15, labelPos.y);
+                ctx.stroke();
+                
+                ctx.restore();
+                
+                currentY += layer.thickness;
+            });
+        }
+        
+        function drawTitle() {
+            ctx.fillStyle = '#2d3748';
+            ctx.font = 'bold 28px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Przekrój Konstrukcji Drogowej', width / 2, 45);
+            
+            ctx.font = '16px Inter, sans-serif';
+            ctx.fillStyle = '#3182ce';
+            ctx.fillText('Asfalt Modyfikowany Gumą (AMG)', width / 2, 70);
+            
+            if (comparisonMode) {
+                ctx.fillStyle = '#e53e3e';
+                ctx.font = 'bold 16px Inter, sans-serif';
+                ctx.fillText('TRYB PORÓWNANIA AKTYWNY', width / 2, 95);
+            }
+        }
+        
+        function draw() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // Minimalistyczne tło
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+            
+            drawTitle();
+            
+            let currentY = -60;
+            
+            // Rysuj warstwy od dołu do góry
+            for (let i = layers.length - 1; i >= 0; i--) {
+                if (layers[i].visible) {
+                    const layerY = layers.slice(i + 1).reduce((sum, l) => 
+                        sum + (l.visible ? l.thickness : 0), -60);
+                    drawLayer(layerY, layers[i].thickness, layers[i].color, i);
+                }
+            }
+            
+            drawLabels();
+            
+            // Instrukcje
+            ctx.fillStyle = 'rgba(45, 55, 72, 0.5)';
+            ctx.font = '14px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('Automatyczna animacja 360°', 20, height - 20);
+        }
+        
+        // Automatyczna animacja rotacji
+        function animate() {
+            animationTime += 0.006; // Prędkość rotacji
+            rotation.y = animationTime;
+            rotation.x = -0.4 + Math.sin(animationTime * 0.5) * 0.1; // Delikatne kołysanie w pionie
+            
+            draw();
+            requestAnimationFrame(animate);
+        }
+        
+        // Wyłączone event listenery dla manualnej kontroli
+        canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            // Zoom wyłączony - stała wartość 1.2
+        });
+        
+        function resetView() {
+            rotation = { x: -0.4, y: 0.3 };
+            zoom = 1.2;
+            draw();
+        }
+        
+        function toggleLabels() {
+            showLabels = document.getElementById('showLabels').checked;
+            draw();
+        }
+        
+        function toggleDimensions() {
+            showDimensions = document.getElementById('showDimensions').checked;
+            draw();
+        }
+        
+        function toggleComparisonMode() {
+            comparisonMode = !comparisonMode;
+            
+            if (comparisonMode) {
+                // Tryb porównania - pokaż różnice
+                layers[0].color = '#27ae60'; // Zielony dla AMG
+                layers[1].color = '#27ae60';
+            } else {
+                // Tryb normalny
+                layers[0].color = '#2c3e50';
+                layers[1].color = '#34495e';
+            }
+            
+            draw();
+        }
+        
+        function createLayerToggles() {
+            const container = document.getElementById('layerToggles');
+            
+            layers.forEach((layer, index) => {
+                const item = document.createElement('div');
+                item.className = 'checkbox-item';
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.id = `layer${index}`;
+                checkbox.checked = layer.visible;
+                checkbox.onchange = () => {
+                    layers[index].visible = checkbox.checked;
+                    draw();
+                };
+                
+                const label = document.createElement('label');
+                label.htmlFor = `layer${index}`;
+                label.textContent = `${layer.symbol} ${layer.name}`;
+                
+                item.appendChild(checkbox);
+                item.appendChild(label);
+                container.appendChild(item);
+            });
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        
+        // Inicjalizacja
+        createLayerToggles();
+        resizeCanvas();
+        
+        // Uruchom ciągłą animację
+        animate();
+    </script>
+</body>
+</html>
